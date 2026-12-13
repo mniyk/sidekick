@@ -10,6 +10,7 @@ Each agent is a subcommand of one CLI, `sidekick`.
 | `sidekick commit` | Drafts a Conventional Commits message for the staged changes, shows a Japanese translation, and copies the message to the clipboard |
 | `sidekick research "<topic>"` | Researches a topic on the web and shows a report in Japanese, with sources |
 | `sidekick explain <file>` | Explains a source file line by line in Japanese |
+| `sidekick repo <owner/name>` | Looks into a GitHub repository and reports what it is, in Japanese |
 | `sidekick ask "<question>"` | Answers a question about the code in the current project, in Japanese, pointing to files and lines |
 | `sidekick cmd "<request>"` | Suggests a shell command for a request in Japanese, explains it, and copies it to the clipboard |
 
@@ -18,6 +19,7 @@ Each agent is a subcommand of one CLI, `sidekick`.
 - Python 3.12 or later
 - [uv](https://docs.astral.sh/uv/)
 - Git
+- [GitHub CLI](https://cli.github.com/) signed in (`gh auth login`), for `sidekick repo`
 - Claude Code signed in with a Claude plan (run `claude`, then `/login`), or an `ANTHROPIC_API_KEY` environment variable
 
 ## Installation
@@ -82,6 +84,17 @@ sidekick explain src/sidekick/cli.py --lines 10-25  # only lines 10 to 25
 - Each line is explained in Japanese, followed by notes on the language features that appeared.
 - The agent can read files in the current folder to see what imported names are. It cannot edit files or run commands.
 
+### `sidekick repo`
+
+```bash
+sidekick repo astral-sh/uv
+sidekick repo https://github.com/astral-sh/uv
+```
+
+- The repository's data (description, stars, languages, license, releases) and README are collected with `gh`.
+- The agent reads them and, when needed, the official site or documentation. It can only search and read the web.
+- The repository is not cloned.
+
 ### `sidekick ask`
 
 ```bash
@@ -127,6 +140,10 @@ src/sidekick/
     │   ├── agent.py        # reads the file and asks Claude to explain it
     │   ├── command.py      # the `sidekick explain` command
     │   └── prompt.md       # how to write the explanation
+    ├── repo/
+    │   ├── agent.py        # collects data with gh and asks Claude for a report
+    │   ├── command.py      # the `sidekick repo` command
+    │   └── prompt.md       # how to write the report
     └── research/
         ├── agent.py        # lets Claude search and read the web
         ├── command.py      # the `sidekick research` command
