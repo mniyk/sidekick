@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import typer
 
+from sidekick.agents.ask.command import ask
 from sidekick.agents.cmd.command import cmd
 from sidekick.agents.commit.command import commit
 from sidekick.agents.explain.command import explain
@@ -27,4 +28,5 @@ app.command()(commit)
 app.command()(research)
 app.command()(explain)
 app.command()(cmd)
+app.command()(ask)
 
