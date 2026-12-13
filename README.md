@@ -10,6 +10,7 @@ Each agent is a subcommand of one CLI, `sidekick`.
 | `sidekick commit` | Drafts a Conventional Commits message for the staged changes, shows a Japanese translation, and copies the message to the clipboard |
 | `sidekick research "<topic>"` | Researches a topic on the web and shows a report in Japanese, with sources |
 | `sidekick explain <file>` | Explains a source file line by line in Japanese |
+| `sidekick cmd "<request>"` | Suggests a shell command for a request in Japanese, explains it, and copies it to the clipboard |
 
 ## Requirements
 
@@ -80,6 +81,17 @@ sidekick explain src/sidekick/cli.py --lines 10-25  # only lines 10 to 25
 - Each line is explained in Japanese, followed by notes on the language features that appeared.
 - The agent can read files in the current folder to see what imported names are. It cannot edit files or run commands.
 
+### `sidekick cmd`
+
+```bash
+sidekick cmd "先週変更した .py ファイルを探したい"
+sidekick cmd "ブランチを一覧で見たい" --shell bash
+```
+
+- The shell is detected automatically: PowerShell on Windows, bash in Git Bash and WSL, and `$SHELL` elsewhere. Use `--shell` to choose another one.
+- The command is never run. It is shown with an explanation of each part, and copied to the clipboard.
+- A warning is shown when the command could delete files, discard changes or do something else hard to undo.
+
 ## Project structure
 
 One folder per agent, holding everything that agent needs.
@@ -88,6 +100,10 @@ One folder per agent, holding everything that agent needs.
 src/sidekick/
 ├── cli.py              # registers each agent's command
 └── agents/
+    ├── cmd/
+    │   ├── agent.py        # detects the shell and asks Claude for a command
+    │   ├── command.py      # the `sidekick cmd` command
+    │   └── prompt.md       # how to write the command and its explanation
     ├── commit/
     │   ├── agent.py        # calls Claude through the Agent SDK
     │   ├── command.py      # the `sidekick commit` command
