@@ -8,6 +8,7 @@ from __future__ import annotations
 import typer
 
 from sidekick.agents.commit.command import commit
+from sidekick.agents.explain.command import explain
 from sidekick.agents.research.command import research
 
 app = typer.Typer(
@@ -23,3 +24,5 @@ def main() -> None:
 
 app.command()(commit)
 app.command()(research)
+app.command()(explain)
+

@@ -9,6 +9,7 @@ Each agent is a subcommand of one CLI, `sidekick`.
 | --- | --- |
 | `sidekick commit` | Drafts a Conventional Commits message for the staged changes, shows a Japanese translation, and copies the message to the clipboard |
 | `sidekick research "<topic>"` | Researches a topic on the web and shows a report in Japanese, with sources |
+| `sidekick explain <file>` | Explains a source file line by line in Japanese |
 
 ## Requirements
 
@@ -69,6 +70,16 @@ sidekick research "Claude Agent SDK の最新動向"
 - The agent can only search the web and read web pages. It cannot touch files or run commands.
 - The report is shown in the terminal. To keep it, redirect it: `sidekick research "..." > report.md`.
 
+### `sidekick explain`
+
+```bash
+sidekick explain src/sidekick/cli.py                # the whole file
+sidekick explain src/sidekick/cli.py --lines 10-25  # only lines 10 to 25
+```
+
+- Each line is explained in Japanese, followed by notes on the language features that appeared.
+- The agent can read files in the current folder to see what imported names are. It cannot edit files or run commands.
+
 ## Project structure
 
 One folder per agent, holding everything that agent needs.
@@ -81,6 +92,10 @@ src/sidekick/
     │   ├── agent.py        # calls Claude through the Agent SDK
     │   ├── command.py      # the `sidekick commit` command
     │   └── convention.md   # the commit convention given to Claude
+    ├── explain/
+    │   ├── agent.py        # reads the file and asks Claude to explain it
+    │   ├── command.py      # the `sidekick explain` command
+    │   └── prompt.md       # how to write the explanation
     └── research/
         ├── agent.py        # lets Claude search and read the web
         ├── command.py      # the `sidekick research` command
@@ -106,3 +121,4 @@ uv run sidekick --help
 ## License
 
 [MIT](LICENSE)
+
