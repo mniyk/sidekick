@@ -13,6 +13,7 @@ Each agent is a subcommand of one CLI, `sidekick`.
 | `sidekick repo <owner/name>` | Looks into a GitHub repository and reports what it is, in Japanese |
 | `sidekick ask "<question>"` | Answers a question about the code in the current project, in Japanese, pointing to files and lines |
 | `sidekick cmd "<request>"` | Suggests a shell command for a request in Japanese, explains it, and copies it to the clipboard |
+| `sidekick doctor` | Checks that everything sidekick needs is set up on this machine |
 
 ## Requirements
 
@@ -46,6 +47,8 @@ To remove it:
 ```bash
 uv tool uninstall sidekick
 ```
+
+To check the setup, run `sidekick doctor`. It checks Git, Claude Code, the Claude login (with one short message to Claude), the GitHub CLI and the clipboard, and shows how to fix anything missing.
 
 ## Usage
 

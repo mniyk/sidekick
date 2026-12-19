@@ -10,6 +10,7 @@ import typer
 from sidekick.agents.ask.command import ask
 from sidekick.agents.cmd.command import cmd
 from sidekick.agents.commit.command import commit
+from sidekick.agents.doctor.command import doctor
 from sidekick.agents.explain.command import explain
 from sidekick.agents.repo.command import repo
 from sidekick.agents.research.command import research
@@ -31,4 +32,5 @@ app.command()(explain)
 app.command()(cmd)
 app.command()(ask)
 app.command()(repo)
+app.command()(doctor)
 
