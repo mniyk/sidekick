@@ -128,6 +128,16 @@ def check_gh() -> Check:
     return Check("GitHub CLI", Status.OK, account or "ログインしています")
 
 
+def check_gitleaks() -> Check:
+    path = shutil.which("gitleaks")
+    if not path:
+        fix = "winget install --id Gitleaks.Gitleaks -e" if on_windows() else "sudo apt install gitleaks"
+        return Check("Gitleaks", Status.WARN, "見つかりません(secrets が使えません)", fix)
+    # Some Linux packages print "version is set by build process" instead of a number.
+    version = first_line(run(path, "version").stdout)
+    return Check("Gitleaks", Status.OK, version if any(ch.isdigit() for ch in version) else "入っています")
+
+
 def check_clipboard() -> Check:
     try:
         pyperclip.paste()  # reading does not change what is in the clipboard
@@ -138,5 +148,5 @@ def check_clipboard() -> Check:
 
 
 QUICK_CHECKS = [check_git, check_claude_code, check_api_key]
-LATER_CHECKS = [check_gh, check_clipboard]
+LATER_CHECKS = [check_gh, check_gitleaks, check_clipboard]
 
