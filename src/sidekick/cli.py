@@ -18,6 +18,7 @@ from sidekick.agents.cmd.command import cmd
 from sidekick.agents.commit.command import commit
 from sidekick.agents.doctor.command import doctor
 from sidekick.agents.explain.command import explain
+from sidekick.agents.readme.command import readme
 from sidekick.agents.repo.command import repo
 from sidekick.agents.research.command import research
 from sidekick.agents.secrets.command import secrets
@@ -54,6 +55,7 @@ cli.command()(cmd)
 cli.command()(ask)
 cli.command()(repo)
 cli.command()(secrets)
+cli.command()(readme)
 cli.command()(doctor)
 
 

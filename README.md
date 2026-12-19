@@ -15,6 +15,7 @@ Each agent is a subcommand of one CLI, `sidekick`.
 | `sidekick cmd "<request>"` | Suggests a shell command for a request in Japanese, explains it, and copies it to the clipboard |
 | `sidekick doctor` | Checks that everything sidekick needs is set up on this machine |
 | `sidekick secrets` | Finds secrets in the commits and staged changes with Gitleaks, and explains what to do |
+| `sidekick readme` | Fixes README.md where it no longer matches the code, after showing the diff |
 
 ## Requirements
 
@@ -117,7 +118,7 @@ sidekick cmd "先週変更した .py ファイルを探したい"
 sidekick cmd "ブランチを一覧で見たい" --shell bash
 ```
 
-- The shell is detected automatically: PowerShell on Windows, bash in Git Bash and WSL, and `$SHELL` elsewhere. Use `--shell` to choose another one.
+- The shell is detected automatically: PowerShell on Windows, bash in Git Bash, and `$SHELL` elsewhere (including WSL). Use `--shell` to choose another one.
 - The command is never run. It is shown with an explanation of each part, and copied to the clipboard.
 - A warning is shown when the command could delete files, discard changes or do something else hard to undo.
 
@@ -130,6 +131,16 @@ sidekick secrets
 - Gitleaks scans every commit and the staged changes, which is everything that would be pushed.
 - Claude gets the findings with most of each value redacted, and cannot read files, so it never sees a secret in full.
 - The command exits with 1 when it finds anything dangerous, so it can be used before `git push`.
+
+### `sidekick readme`
+
+```bash
+sidekick readme
+```
+
+- The current README is always given to Claude in full, together with the list of tracked files. Claude reads the code to check each part.
+- Everything that is still correct is kept as it is. Only what is wrong or missing changes.
+- README.md is overwritten only when you answer `y` after reading the diff.
 
 ### `sidekick doctor`
 
@@ -168,6 +179,10 @@ src/sidekick/
     │   ├── agent.py        # reads the file and asks Claude to explain it
     │   ├── command.py      # the `sidekick explain` command
     │   └── prompt.md       # how to write the explanation
+    ├── readme/
+    │   ├── agent.py        # gives Claude the README and the file list, and saves the result
+    │   ├── command.py      # the `sidekick readme` command and its diff
+    │   └── prompt.md       # what to check in a README
     ├── repo/
     │   ├── agent.py        # collects data with gh and asks Claude for a report
     │   ├── command.py      # the `sidekick repo` command
@@ -198,7 +213,8 @@ Run from the project folder without installing:
 uv run sidekick --help
 ```
 
+Unexpected errors are shown as one short message. To see the full traceback, set the `SIDEKICK_DEBUG=1` environment variable.
+
 ## License
 
 [MIT](LICENSE)
-
