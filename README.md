@@ -14,6 +14,7 @@ Each agent is a subcommand of one CLI, `sidekick`.
 | `sidekick ask "<question>"` | Answers a question about the code in the current project, in Japanese, pointing to files and lines |
 | `sidekick cmd "<request>"` | Suggests a shell command for a request in Japanese, explains it, and copies it to the clipboard |
 | `sidekick doctor` | Checks that everything sidekick needs is set up on this machine |
+| `sidekick secrets` | Finds secrets in the commits and staged changes with Gitleaks, and explains what to do |
 
 ## Requirements
 
@@ -22,6 +23,7 @@ Each agent is a subcommand of one CLI, `sidekick`.
 - Git
 - [GitHub CLI](https://cli.github.com/) signed in (`gh auth login`), for `sidekick repo`
 - Claude Code signed in with a Claude plan (run `claude`, then `/login`), or an `ANTHROPIC_API_KEY` environment variable
+- [Gitleaks](https://github.com/gitleaks/gitleaks), for `sidekick secrets` (`winget install --id Gitleaks.Gitleaks -e` on Windows, `sudo apt install gitleaks` on Kali)
 
 ## Installation
 
@@ -48,7 +50,7 @@ To remove it:
 uv tool uninstall sidekick
 ```
 
-To check the setup, run `sidekick doctor`. It checks Git, Claude Code, the Claude login (with one short message to Claude), the GitHub CLI and the clipboard, and shows how to fix anything missing.
+To check the setup, run `sidekick doctor`. It checks Git, Claude Code, the Claude login (with one short message to Claude), the API key, the GitHub CLI, Gitleaks and the clipboard, and shows how to fix anything missing.
 
 ## Usage
 
@@ -119,6 +121,26 @@ sidekick cmd "ブランチを一覧で見たい" --shell bash
 - The command is never run. It is shown with an explanation of each part, and copied to the clipboard.
 - A warning is shown when the command could delete files, discard changes or do something else hard to undo.
 
+### `sidekick secrets`
+
+```bash
+sidekick secrets
+```
+
+- Gitleaks scans every commit and the staged changes, which is everything that would be pushed.
+- Claude gets the findings with most of each value redacted, and cannot read files, so it never sees a secret in full.
+- The command exits with 1 when it finds anything dangerous, so it can be used before `git push`.
+
+### `sidekick doctor`
+
+```bash
+sidekick doctor
+```
+
+- Checks Git, Claude Code, the Claude login, the `ANTHROPIC_API_KEY` variable, the GitHub CLI, Gitleaks and the clipboard.
+- The login is checked by sending one short message to Claude, so an expired login is found too.
+- `✓` means fine, `!` means some commands will not work, and `✗` means sidekick will not work. It exits with 1 when there is a `✗`.
+
 ## Project structure
 
 One folder per agent, holding everything that agent needs.
@@ -139,6 +161,9 @@ src/sidekick/
     │   ├── agent.py        # calls Claude through the Agent SDK
     │   ├── command.py      # the `sidekick commit` command
     │   └── convention.md   # the commit convention given to Claude
+    ├── doctor/
+    │   ├── checks.py       # each check, and the one short message to Claude
+    │   └── command.py      # the `sidekick doctor` command
     ├── explain/
     │   ├── agent.py        # reads the file and asks Claude to explain it
     │   ├── command.py      # the `sidekick explain` command
@@ -147,10 +172,14 @@ src/sidekick/
     │   ├── agent.py        # collects data with gh and asks Claude for a report
     │   ├── command.py      # the `sidekick repo` command
     │   └── prompt.md       # how to write the report
-    └── research/
-        ├── agent.py        # lets Claude search and read the web
-        ├── command.py      # the `sidekick research` command
-        └── prompt.md       # how to research and write the report
+    ├── research/
+    │   ├── agent.py        # lets Claude search and read the web
+    │   ├── command.py      # the `sidekick research` command
+    │   └── prompt.md       # how to research and write the report
+    └── secrets/
+        ├── agent.py        # runs Gitleaks and asks Claude to judge the findings
+        ├── command.py      # the `sidekick secrets` command
+        └── prompt.md       # how to judge a finding and what to advise
 ```
 
 To add an agent, create a folder under `agents/` and register its command in `cli.py`.

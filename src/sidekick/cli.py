@@ -14,6 +14,7 @@ from sidekick.agents.doctor.command import doctor
 from sidekick.agents.explain.command import explain
 from sidekick.agents.repo.command import repo
 from sidekick.agents.research.command import research
+from sidekick.agents.secrets.command import secrets
 
 app = typer.Typer(
     help="Personal AI agents built with the Claude Agent SDK.",
@@ -32,5 +33,6 @@ app.command()(explain)
 app.command()(cmd)
 app.command()(ask)
 app.command()(repo)
+app.command()(secrets)
 app.command()(doctor)
 
